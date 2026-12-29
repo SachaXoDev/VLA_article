@@ -13,14 +13,14 @@
 
 ## Источники (статьи / данные)
 
-PDF-файлы статей лежат в `articles/`, соответствие «файл → что взято» — в `articles/SOURCES.md`.
+PDF-файлы статей лежат в `articles/`, соответствие «файл → что взято» — в [`articles/SOURCES.md`](articles/SOURCES.md).
 
-- **Данные и постановка:** Rüdt et al., *Vision-Language Model Reasoning for Contextual Semantic Mapping in Intralogistics*, arXiv:2606.24814 (IEEE ETFA 2026). Датасет: DOI `10.35097/qx7b62vnbercxzj9` (CC BY 4.0, RADAR4KIT).
-- **Метрики:** Chen et al., *SpatialVLM*, CVPR 2024 — `valid format` и `In range [50, 200]%` (0.5×–2× от GT).
-- **Baseline:** Chae et al., *ViLaR-IMO*, ICTC 2026 — training-free Camera–2D LiDAR fusion (bbox → угол → медиана дальностей).
-- **Комната:** Replica (Straub et al., arXiv:1906.05797) / ReplicaCAD `apt_0` (`ai-habitat/ReplicaCAD_dataset`, CC BY 4.0; Habitat 2.0, NeurIPS 2021).
-- **Синтетический лидар:** принцип LiDARsim (CVPR 2020) — первое пересечение луча с мешем; реализация на Open3D `t.geometry.RaycastingScene`.
-- **Модель:** `HuggingFaceTB/SmolVLM2-500M-Video-Instruct` (HF); альтернатива — Qwen2.5-VL (arXiv:2502.13923) через Ollama.
+- **Данные и постановка:** Rüdt et al., *Vision-Language Model Reasoning for Contextual Semantic Mapping in Intralogistics*, IEEE ETFA 2026 — [arXiv:2606.24814](https://arxiv.org/abs/2606.24814), [DOI 10.35097/qx7b62vnbercxzj9](https://doi.org/10.35097/qx7b62vnbercxzj9) (CC BY 4.0, RADAR4KIT), [локальный PDF](articles/Ruedt_2026_KIT_contextual_semantic_mapping_arXiv2606.24814.pdf).
+- **Метрики:** Chen et al., *SpatialVLM*, CVPR 2024 — [`valid format` и `In range [50, 200]%`](https://openaccess.thecvf.com/content/CVPR2024/html/Chen_SpatialVLM_Endowing_Vision-Language_Models_with_Spatial_Reasoning_Capabilities_CVPR_2024_paper.html) (0.5×–2× от GT); [arXiv:2401.12168](https://arxiv.org/abs/2401.12168), [локальный PDF](articles/Chen_2024_SpatialVLM_CVPR.pdf).
+- **Baseline:** Chae et al., *ViLaR-IMO*, ICTC 2026 — [PDF](https://iotlab.skku.edu/publications/international-conference/ICTC2026_Robot_Motion_Control_with_Isaac_Sim_v1_0.pdf), [локальный PDF](articles/Chae_2026_ViLaR-IMO_ICTC.pdf) — training-free Camera–2D LiDAR fusion (bbox → угол → медиана дальностей).
+- **Комната:** Straub et al., *The Replica Dataset*, [arXiv:1906.05797](https://arxiv.org/abs/1906.05797), [локальный PDF](articles/Straub_2019_Replica_arXiv1906.05797.pdf); ReplicaCAD `apt_0` — [ai-habitat/ReplicaCAD_dataset](https://huggingface.co/datasets/ai-habitat/ReplicaCAD_dataset) (CC BY 4.0), [Habitat 2.0, NeurIPS 2021](https://arxiv.org/abs/2106.14405), [локальный PDF](articles/Szot_2021_Habitat2_ReplicaCAD_arXiv2106.14405.pdf).
+- **Синтетический лидар:** Manivasagam et al., *LiDARsim*, CVPR 2020 — [arXiv:2006.09348](https://arxiv.org/abs/2006.09348), [CVPR openaccess](https://openaccess.thecvf.com/content_CVPR_2020/html/Manivasagam_LiDARsim_Realistic_LiDAR_Simulation_by_Leveraging_the_Real_World_CVPR_2020_paper.html), [локальный PDF](articles/Manivasagam_2020_LiDARsim_CVPR.pdf) — первое пересечение луча с мешем; реализация на Open3D `t.geometry.RaycastingScene`.
+- **Модель:** [HuggingFaceTB/SmolVLM2-500M-Video-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct), семейство — [arXiv:2504.05299](https://arxiv.org/abs/2504.05299), [локальный PDF](articles/SmolVLM_2025_arXiv2504.05299.pdf); альтернатива — [Qwen2.5-VL, arXiv:2502.13923](https://arxiv.org/abs/2502.13923), [локальный PDF](articles/Qwen_2025_Qwen2.5-VL_arXiv2502.13923.pdf) через Ollama.
 
 ## Результаты KIT + SmolVLM2-500M (16 объектов × 4 формата, 96 с на Mac MPS)
 

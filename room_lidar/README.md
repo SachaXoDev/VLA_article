@@ -14,8 +14,7 @@ Self-contained bundle: no ReplicaCAD download needed.
 | `room_scan.py` | fallback on `trimesh` + `rtree`; same results; can rebuild from ReplicaCAD folder |
 | `out/` | `fig1_room_sensor.png`, `fig1b_room_sensor_annotated.png`, `fig2_scan.png`, `scan_apt_0.npz`, `hidden_apt_0.npz` |
 
-Geometry source: `ai-habitat/ReplicaCAD_dataset` (CC BY 4.0), recreated FRL apartment from Replica
-(Straub et al., arXiv:1906.05797). Method: LiDARsim principle (first ray hit).
+Geometry source: [ai-habitat/ReplicaCAD_dataset](https://huggingface.co/datasets/ai-habitat/ReplicaCAD_dataset) (CC BY 4.0), recreated FRL apartment from [Replica](https://arxiv.org/abs/1906.05797) (Straub et al., arXiv:1906.05797). Method: [LiDARsim](https://arxiv.org/abs/2006.09348) principle (first ray hit). PDFs: `../articles/`.
 
 ## Run
 

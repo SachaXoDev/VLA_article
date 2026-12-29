@@ -42,7 +42,7 @@ public archive → frame-level distance task only.
 
 ## References used by the experiment
 
-- KIT contextual semantic mapping dataset/paper: arXiv:2606.24814 (ETFA 2026), DOI 10.35097/qx7b62vnbercxzj9.
-- SpatialVLM quantitative metrics (`valid format`, `In range [50, 200]%`): Chen et al., CVPR 2024.
-- Camera–2D LiDAR fusion baseline: ViLaR-IMO (ICTC 2026).
-- Model: `HuggingFaceTB/SmolVLM2-500M-Video-Instruct`.
+- KIT contextual semantic mapping dataset/paper: [arXiv:2606.24814](https://arxiv.org/abs/2606.24814) (IEEE ETFA 2026), [DOI 10.35097/qx7b62vnbercxzj9](https://doi.org/10.35097/qx7b62vnbercxzj9), [PDF](../articles/Ruedt_2026_KIT_contextual_semantic_mapping_arXiv2606.24814.pdf).
+- SpatialVLM quantitative metrics (`valid format`, `In range [50, 200]%`): Chen et al., CVPR 2024 — [paper](https://openaccess.thecvf.com/content/CVPR2024/html/Chen_SpatialVLM_Endowing_Vision-Language_Models_with_Spatial_Reasoning_Capabilities_CVPR_2024_paper.html), [arXiv:2401.12168](https://arxiv.org/abs/2401.12168), [PDF](../articles/Chen_2024_SpatialVLM_CVPR.pdf).
+- Camera–2D LiDAR fusion baseline: ViLaR-IMO (ICTC 2026) — [paper](https://iotlab.skku.edu/publications/international-conference/ICTC2026_Robot_Motion_Control_with_Isaac_Sim_v1_0.pdf), [PDF](../articles/Chae_2026_ViLaR-IMO_ICTC.pdf).
+- Model: [HuggingFaceTB/SmolVLM2-500M-Video-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct); family paper [arXiv:2504.05299](https://arxiv.org/abs/2504.05299), [PDF](../articles/SmolVLM_2025_arXiv2504.05299.pdf); alternative [Qwen2.5-VL, arXiv:2502.13923](https://arxiv.org/abs/2502.13923), [PDF](../articles/Qwen_2025_Qwen2.5-VL_arXiv2502.13923.pdf).
