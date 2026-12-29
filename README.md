@@ -13,6 +13,8 @@
 
 ## Источники (статьи / данные)
 
+PDF-файлы статей лежат в `articles/`, соответствие «файл → что взято» — в `articles/SOURCES.md`.
+
 - **Данные и постановка:** Rüdt et al., *Vision-Language Model Reasoning for Contextual Semantic Mapping in Intralogistics*, arXiv:2606.24814 (IEEE ETFA 2026). Датасет: DOI `10.35097/qx7b62vnbercxzj9` (CC BY 4.0, RADAR4KIT).
 - **Метрики:** Chen et al., *SpatialVLM*, CVPR 2024 — `valid format` и `In range [50, 200]%` (0.5×–2× от GT).
 - **Baseline:** Chae et al., *ViLaR-IMO*, ICTC 2026 — training-free Camera–2D LiDAR fusion (bbox → угол → медиана дальностей).
