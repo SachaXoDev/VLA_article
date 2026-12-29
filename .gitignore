@@ -1,0 +1,21 @@
+# datasets / model caches
+data/
+*.zip
+*.tar
+*.tar.gz
+
+# run-time state
+state.json
+scan_history.jsonl
+outputs/models/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+env/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

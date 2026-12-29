@@ -1,0 +1,19 @@
+dataset:
+  # RADAR4KIT archive (CC BY 4.0), DOI 10.35097/qx7b62vnbercxzj9
+  url: "https://radar.kit.edu/radar-backend/archives/qx7b62vnbercxzj9/versions/1/content"
+  root: "./data"
+vlm:
+  # local HF backend (SmolVLM2-500M, cached) or "ollama"
+  backend: "hf"
+  model: "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
+  max_new_tokens: 64
+  local_files_only: true
+  # Ollama settings (used when backend == "ollama")
+  host: "http://127.0.0.1:11434"
+  temperature: 0
+  timeout_s: 180
+benchmark:
+  formats: ["rgb_only", "bev", "range_image", "lidar_tokens"]
+  max_objects: 16
+  min_laser_hits: 5
+  max_range_m: 8.0

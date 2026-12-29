@@ -1,0 +1,38 @@
+{
+  "bev": {
+    "n": 16,
+    "valid": 13,
+    "valid_rate": 0.8125,
+    "within_0_5x_2x": 0.46153846153846156,
+    "mae_m": 1.426633709152046,
+    "median_ae_m": 1.4168830071908802,
+    "mean_latency_ms": 2121.2851927498377
+  },
+  "lidar_tokens": {
+    "n": 16,
+    "valid": 10,
+    "valid_rate": 0.625,
+    "within_0_5x_2x": 1.0,
+    "mae_m": 0.08003438505904574,
+    "median_ae_m": 0.025879936696701522,
+    "mean_latency_ms": 1086.4079400627134
+  },
+  "range_image": {
+    "n": 16,
+    "valid": 16,
+    "valid_rate": 1.0,
+    "within_0_5x_2x": 0.0,
+    "mae_m": 177.1075602566669,
+    "median_ae_m": 177.44385424374173,
+    "mean_latency_ms": 1586.813986875086
+  },
+  "rgb_only": {
+    "n": 16,
+    "valid": 16,
+    "valid_rate": 1.0,
+    "within_0_5x_2x": 0.125,
+    "mae_m": 3.8658814344706958,
+    "median_ae_m": 2.8906559228033606,
+    "mean_latency_ms": 1121.7756640002108
+  }
+}

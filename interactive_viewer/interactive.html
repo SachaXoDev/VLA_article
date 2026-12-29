@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReplicaCAD apt_0 — расставить лидар</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  #app { width: 100%; height: 100%; cursor: crosshair; }
+  #hud {
+    position: absolute; top: 12px; left: 12px; z-index: 10;
+    background: rgba(255,255,255,.94); border: 1px solid #ddd; border-radius: 8px;
+    padding: 12px 14px; font-size: 13px; color: #222; max-width: 360px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  #hud h1 { font-size: 15px; margin: 0 0 6px; }
+  #hud p { margin: 4px 0; color: #444; }
+  #hud label { display: flex; gap: 6px; align-items: center; margin: 4px 0; cursor: pointer; }
+  #hud button { margin-top: 8px; padding: 5px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+  #hud input[type=range] { width: 150px; }
+  .small { font-size: 12px; color: #666; }
+  .coord { font-family: ui-monospace, Menlo, monospace; background: #f3f3f3; padding: 2px 5px; border-radius: 4px; }
+  #status { margin-top: 4px; font-size: 12px; color: #333; }
+  .warn { color: #b00000; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>ReplicaCAD apt_0</h1>
+  <p><b>Кликните по комнате</b> (пол/стена/мебель), чтобы поставить лидар.<br>
+     Лидар: <span class="coord" id="coords">2.20, 1.00, 4.50</span> м (x, y, z).</p>
+  <p>Высота: <input type="range" id="height" min="0.2" max="2.2" step="0.05" value="1.0">
+     <span id="heightVal">1.00</span> м</p>
+  <label><input type="checkbox" id="toggleScan"> облако точек скана</label>
+  <label><input type="checkbox" id="toggleSensor" checked> позиция лидара</label>
+  <button id="resetView">сбросить вид</button>
+  <div id="status">загрузка…</div>
+  <p class="small">Мышь: вращение · колесо: масштаб · правая кнопка: сдвиг.<br>
+     геометрия: <code>room.glb</code> · скан: <code>/api/scan</code></p>
+</div>
+<div id="app"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './three/OrbitControls.js';
+import { GLTFLoader } from './three/GLTFLoader.js';
+
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf5f6f8);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 300);
+const TARGET = new THREE.Vector3(0.95, 1.0, 1.66);
+const CAM0 = new THREE.Vector3(8.5, 9.5, 12.5);
+camera.position.copy(CAM0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxDistance = 60;
+controls.minDistance = 1.0;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 2.2));
+const dir1 = new THREE.DirectionalLight(0xffffff, 2.0);
+dir1.position.set(6, 12, 4);
+scene.add(dir1);
+const dir2 = new THREE.DirectionalLight(0xffffff, 1.0);
+dir2.position.set(-8, 6, -6);
+scene.add(dir2);
+
+const grid = new THREE.GridHelper(24, 24, 0xcccccc, 0xdddddd);
+grid.position.y = -0.05;
+scene.add(grid);
+
+// ---------------- sensor marker ----------------
+const sensorGroup = new THREE.Group();
+const sensorPos = new THREE.Vector3(2.2, 1.0, 4.5);
+const sphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.11, 24, 24),
+  new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0x660000 })
+);
+sensorGroup.add(sphere);
+const stem = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.012, 0.012, 1.0, 8),
+  new THREE.MeshBasicMaterial({ color: 0xd00000 })
+);
+sensorGroup.add(stem);
+
+const labelCanvas = document.createElement('canvas');
+labelCanvas.width = 512; labelCanvas.height = 96;
+const labelCtx = labelCanvas.getContext('2d');
+const labelTex = new THREE.CanvasTexture(labelCanvas);
+labelTex.colorSpace = THREE.SRGBColorSpace;
+const sensorLabel = new THREE.Sprite(
+  new THREE.SpriteMaterial({ map: labelTex, depthTest: false, transparent: true })
+);
+sensorLabel.scale.set(2.4, 0.45, 1);
+sensorGroup.add(sensorLabel);
+scene.add(sensorGroup);
+
+function updateLabel() {
+  labelCtx.clearRect(0, 0, 512, 96);
+  labelCtx.fillStyle = 'rgba(255,255,255,0.94)';
+  labelCtx.strokeStyle = '#d00000';
+  labelCtx.lineWidth = 4;
+  labelCtx.beginPath(); labelCtx.roundRect(4, 4, 504, 88, 14); labelCtx.fill(); labelCtx.stroke();
+  labelCtx.fillStyle = '#b00000';
+  labelCtx.font = 'bold 28px -apple-system, Arial, sans-serif';
+  labelCtx.textAlign = 'center'; labelCtx.textBaseline = 'middle';
+  labelCtx.fillText(
+    `LiDAR (${sensorPos.x.toFixed(2)}, ${sensorPos.y.toFixed(2)}, ${sensorPos.z.toFixed(2)})`,
+    256, 50
+  );
+  labelTex.needsUpdate = true;
+}
+
+function updateSensorMarker() {
+  sphere.position.copy(sensorPos);
+  stem.position.set(sensorPos.x, sensorPos.y / 2, sensorPos.z);
+  stem.scale.y = sensorPos.y; // cylinder is 1 m tall, scaled to height
+  sensorLabel.position.set(sensorPos.x + 0.2, sensorPos.y + 0.55, sensorPos.z);
+  updateLabel();
+  document.getElementById('coords').textContent =
+    `${sensorPos.x.toFixed(2)}, ${sensorPos.y.toFixed(2)}, ${sensorPos.z.toFixed(2)}`;
+}
+updateSensorMarker();
+
+// ---------------- room mesh ----------------
+const loader = new GLTFLoader();
+let roomRoot = null;
+let roomReady = new Promise((resolve) => {
+  loader.load('./room.glb', (gltf) => {
+    roomRoot = gltf.scene;
+    roomRoot.traverse((o) => {
+      if (o.isMesh) {
+        o.material.side = THREE.DoubleSide;
+        o.material.metalness = 0.0;
+        o.material.roughness = 0.85;
+        o.material.vertexColors = true;
+        o.material.needsUpdate = true;
+      }
+    });
+    scene.add(roomRoot);
+    resolve(true);
+  }, undefined, (e) => { console.error('GLB load error', e); resolve(false); });
+});
+
+// ---------------- scan points ----------------
+const scanMat = new THREE.PointsMaterial({
+  size: 0.09, vertexColors: true, sizeAttenuation: true,
+  depthTest: false, transparent: true, opacity: 0.95
+});
+let scanPoints = null;
+let scanGeom = new THREE.BufferGeometry();
+scanPoints = new THREE.Points(scanGeom, scanMat);
+scanPoints.visible = false;
+scanPoints.renderOrder = 10;
+scene.add(scanPoints);
+let scanSeq = 0;
+
+function setScanData(data) {
+  const pos = new Float32Array(data.points.length * 3);
+  const col = new Float32Array(data.points.length * 3);
+  for (let i = 0; i < data.points.length; i++) {
+    pos[i*3] = data.points[i][0];
+    pos[i*3+1] = data.points[i][1];
+    pos[i*3+2] = data.points[i][2];
+    const c = data.colors[i];
+    col[i*3] = c[0] / 255; col[i*3+1] = c[1] / 255; col[i*3+2] = c[2] / 255;
+  }
+  scanGeom.dispose();
+  scanGeom = new THREE.BufferGeometry();
+  scanGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scanGeom.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scanPoints.geometry = scanGeom;
+  scanPoints.visible = document.getElementById('toggleScan').checked;
+}
+
+async function rescan() {
+  const seq = ++scanSeq;
+  const status = document.getElementById('status');
+  status.textContent = 'сканирую…';
+  const { x, y, z } = sensorPos;
+  try {
+    const r = await fetch(`./api/scan?x=${x.toFixed(3)}&y=${y.toFixed(3)}&z=${z.toFixed(3)}`);
+    const data = await r.json();
+    if (seq !== scanSeq) return;
+    if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    setScanData(data);
+    let txt = `${data.n} откликов · min ${data.min_range} м · median ${data.median_range} м · max ${data.max_range} м`;
+    if (data.min_range !== null && data.min_range < 0.2) {
+      txt += ' · ⚠ слишком близко/внутри объекта';
+      status.innerHTML = `<span class="warn">${txt}</span>`;
+    } else {
+      status.textContent = txt;
+    }
+  } catch (e) {
+    if (seq !== scanSeq) return;
+    status.innerHTML = `<span class="warn">ошибка скана: ${e.message}</span>`;
+  }
+}
+
+// ---------------- click-to-place ----------------
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+let downPos = null;
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  downPos = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointerup', async (e) => {
+  if (e.button !== 0 || !downPos) return;
+  const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+  downPos = null;
+  if (moved > 5) return; // was a drag/orbit, not a click
+  await roomReady;
+  if (!roomRoot) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObject(roomRoot, true);
+  if (!hits.length) return;
+  const p = hits[0].point;
+  const h = parseFloat(document.getElementById('height').value);
+  sensorPos.set(p.x, h, p.z);
+  updateSensorMarker();
+  await rescan();
+});
+
+// height slider
+const heightInput = document.getElementById('height');
+heightInput.addEventListener('input', () => {
+  document.getElementById('heightVal').textContent = parseFloat(heightInput.value).toFixed(2);
+  sensorPos.y = parseFloat(heightInput.value);
+  updateSensorMarker();
+});
+heightInput.addEventListener('change', () => { rescan(); });
+
+document.getElementById('toggleScan').addEventListener('change', (e) => {
+  scanPoints.visible = e.target.checked;
+});
+document.getElementById('toggleSensor').addEventListener('change', (e) => {
+  sensorGroup.visible = e.target.checked;
+});
+document.getElementById('resetView').addEventListener('click', () => {
+  camera.position.copy(CAM0);
+  controls.target.copy(TARGET);
+  controls.update();
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// initial scan: restore last saved position from server
+async function init() {
+  try {
+    const r = await fetch('./api/state');
+    if (r.ok) {
+      const st = await r.json();
+      if (Array.isArray(st.sensor) && st.sensor.length === 3) {
+        sensorPos.set(st.sensor[0], st.sensor[1], st.sensor[2]);
+        const h = Math.min(2.2, Math.max(0.2, st.sensor[1]));
+        heightInput.value = h.toFixed(2);
+        document.getElementById('heightVal').textContent = h.toFixed(2);
+        updateSensorMarker();
+      }
+    }
+  } catch (e) { /* ignore, use default */ }
+  await rescan();
+}
+init();
+</script>
+</body>
+</html>
